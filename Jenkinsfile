@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     tools {
-        jdk 'JDK-17'
-        maven 'Maven-3'
+        jdk 'jdk21'
+        maven 'M2_HOME'
     }
 
     triggers {
