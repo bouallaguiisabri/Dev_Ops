@@ -1,0 +1,20 @@
+# Fichiers de rendu et documentation locale
+*.pdf
+GUIDE_JENKINS.md
+
+# Dépendances et builds
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Variables d'environnement et logs
+.env
+*.log
+
+# IDE et OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
