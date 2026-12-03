@@ -33,6 +33,16 @@ pipeline {
             }
         }
 
+        stage('Analyse SonarQube') {
+            steps {
+                withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+                    dir('backend') {
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=spring-backend -Dsonar.host.url=http://localhost:9000 -Dsonar.token="$SONAR_TOKEN"'
+                    }
+                }
+            }
+        }
+
         stage('Build des images Docker') {
             steps {
                 sh "docker build -t ${BACKEND_IMAGE} ./backend"
