@@ -10,6 +10,12 @@ pipeline {
         githubPush()
     }
 
+    environment {
+        DOCKER_API_VERSION = '1.56'
+        BACKEND_IMAGE = 'sabribouallagui/spring-backend:1.0.0'
+        FRONTEND_IMAGE = 'sabribouallagui/angular-frontend:1.0.0'
+    }
+
     stages {
         stage('Récupération du projet') {
             steps {
@@ -23,6 +29,27 @@ pipeline {
             steps {
                 dir('backend') {
                     sh 'mvn clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Build des images Docker') {
+            steps {
+                sh "docker build -t ${BACKEND_IMAGE} ./backend"
+                sh "docker build -t ${FRONTEND_IMAGE} ./frontend"
+            }
+        }
+
+        stage('Push vers Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+                    sh "docker push ${BACKEND_IMAGE}"
+                    sh "docker push ${FRONTEND_IMAGE}"
                 }
             }
         }
