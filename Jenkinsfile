@@ -53,6 +53,12 @@ pipeline {
                 }
             }
         }
+
+        stage('Déploiement') {
+            steps {
+                sh 'docker compose up -d --no-build'
+            }
+        }
     }
 
     post {
