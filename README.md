@@ -61,6 +61,7 @@ Avant de lancer le projet, vérifier que les outils suivants sont installés :
 | npm | 9+ | `npm -v` |
 | Angular CLI | 22+ | `ng version` |
 | MySQL | 8.0+ | `mysql --version` |
+| Docker Compose | 2+ | `docker compose version` |
 
 ---
 
@@ -83,34 +84,20 @@ spring.jpa.hibernate.ddl-auto=update
 
 ## 🚀 Lancer le projet
 
-### 1. Backend — Spring Boot
+### Tous les services — Docker Compose
 
 ```bash
-cd backend
-
-# Compiler et lancer
-mvn spring-boot:run
+docker compose up --build
 ```
 
-Le backend démarre sur **http://localhost:8080**
+L'application Angular est disponible sur **http://localhost:4200** et l'API Spring Boot sur **http://localhost:8082**. Le port hôte `8082` est redirigé vers le port `8081` du conteneur backend.
 
-Pour vérifier : ouvrir `http://localhost:8080/entreprise/all` → doit retourner `[]`
+Pour vérifier l'API : ouvrir `http://localhost:8082/entreprise/all` → doit retourner `[]`.
 
-### 2. Frontend — Angular
-
-> Ouvrir un **second terminal** sans fermer celui du backend.
-
+Arrêter les services avec :
 ```bash
-cd frontend
-
-# Installer les dépendances (première fois uniquement)
-npm install
-
-# Lancer le serveur de développement
-ng serve -o
+docker compose down
 ```
-
-L'application s'ouvre automatiquement sur **http://localhost:4200**
 
 ---
 
