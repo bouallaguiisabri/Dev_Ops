@@ -15,12 +15,33 @@ import tn.esprit.backend.repository.ProjetRepository;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class ServiceAssignmentTest {
+
+    @Test
+    void assigningEquipeToEntrepriseSavesAssociation() {
+        EquipeRepository equipes = mock(EquipeRepository.class);
+        EntrepriseRepository entreprises = mock(EntrepriseRepository.class);
+        ProjetRepository projets = mock(ProjetRepository.class);
+        Equipe equipe = new Equipe();
+        Entreprise entreprise = new Entreprise();
+        when(equipes.findById(1L)).thenReturn(Optional.of(equipe));
+        when(entreprises.findById(2L)).thenReturn(Optional.of(entreprise));
+        when(equipes.save(equipe)).thenReturn(equipe);
+
+        Equipe result = new EquipeServiceImpl(equipes, entreprises, projets)
+                .assignEquipeToEntreprise(1L, 2L);
+
+        assertSame(equipe, result);
+        assertSame(entreprise, equipe.getEntreprise());
+        verify(equipes).save(equipe);
+    }
 
     @Test
     void assigningEquipeToEntrepriseReturnsNotFoundForMissingEquipe() {
@@ -58,6 +79,25 @@ class ServiceAssignmentTest {
     }
 
     @Test
+    void assigningEquipeToProjetSavesAssociation() {
+        EquipeRepository equipes = mock(EquipeRepository.class);
+        EntrepriseRepository entreprises = mock(EntrepriseRepository.class);
+        ProjetRepository projets = mock(ProjetRepository.class);
+        Equipe equipe = new Equipe();
+        Projet projet = new Projet();
+        when(equipes.findById(1L)).thenReturn(Optional.of(equipe));
+        when(projets.findById(2L)).thenReturn(Optional.of(projet));
+        when(equipes.save(equipe)).thenReturn(equipe);
+
+        Equipe result = new EquipeServiceImpl(equipes, entreprises, projets)
+                .assignEquipeToProjet(1L, 2L);
+
+        assertSame(equipe, result);
+        assertSame(projet, equipe.getProjets().get(0));
+        verify(equipes).save(equipe);
+    }
+
+    @Test
     void assigningEquipeToProjetReturnsNotFoundForMissingReferences() {
         EquipeRepository equipes = mock(EquipeRepository.class);
         EntrepriseRepository entreprises = mock(EntrepriseRepository.class);
@@ -81,6 +121,24 @@ class ServiceAssignmentTest {
 
         assertEquals(HttpStatus.NOT_FOUND, missingProjet.getStatusCode());
         verifyNoInteractions(entreprises);
+    }
+
+    @Test
+    void assigningProjetDetailleToProjetSavesAssociation() {
+        ProjetDetailleRepository details = mock(ProjetDetailleRepository.class);
+        ProjetRepository projets = mock(ProjetRepository.class);
+        ProjetDetaille detail = new ProjetDetaille();
+        Projet projet = new Projet();
+        when(details.findById(1L)).thenReturn(Optional.of(detail));
+        when(projets.findById(2L)).thenReturn(Optional.of(projet));
+        when(details.save(detail)).thenReturn(detail);
+
+        ProjetDetaille result = new ProjetDetailleServiceImpl(details, projets)
+                .assignProjetDetailleToProjet(1L, 2L);
+
+        assertSame(detail, result);
+        assertSame(projet, detail.getProjet());
+        verify(details).save(detail);
     }
 
     @Test

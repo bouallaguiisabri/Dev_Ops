@@ -10,7 +10,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/projet")
 @AllArgsConstructor
-@CrossOrigin("*")
+@CrossOrigin(origins = "${app.cors.allowed-origin}")
 public class ProjetController {
 
     IProjetService projetService;

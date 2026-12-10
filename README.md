@@ -92,6 +92,8 @@ docker compose up --build
 
 L'application Angular est disponible sur **http://localhost:4200** et l'API Spring Boot sur **http://localhost:8082**. Le port hôte `8082` est redirigé vers le port `8081` du conteneur backend.
 
+Le backend autorise par défaut les requêtes CORS depuis `http://localhost:4200`. Pour un autre domaine frontend, définir `APP_CORS_ALLOWED_ORIGIN` avec son origine exacte avant de démarrer Compose.
+
 Pour vérifier l'API : ouvrir `http://localhost:8082/entreprise/all` → doit retourner `[]`.
 
 Arrêter les services avec :
@@ -149,7 +151,7 @@ docker compose down
 Ce projet est conçu pour être intégré dans un pipeline Jenkins. Un `Jenkinsfile` peut être ajouté à la racine du dépôt pour automatiser les étapes suivantes :
 
 ```
-Checkout SCM → Build Backend (mvn) → Tests → Build Frontend (npm) → Archive Artifacts
+Checkout SCM → Build, Test & Coverage (mvn verify) → SonarQube → Build Frontend (npm) → Archive Artifacts
 ```
 
 Exemple de pipeline :
@@ -161,17 +163,10 @@ pipeline {
         stage('Checkout') {
             steps { checkout scm }
         }
-        stage('Build Backend') {
+        stage('Build, test and coverage Backend') {
             steps {
                 dir('backend') {
-                    sh 'mvn clean package -DskipTests'
-                }
-            }
-        }
-        stage('Test Backend') {
-            steps {
-                dir('backend') {
-                    sh 'mvn test'
+                    sh 'mvn clean verify'
                 }
             }
         }
@@ -191,6 +186,8 @@ pipeline {
     }
 }
 ```
+
+Le rapport de couverture JaCoCo est généré dans `backend/target/site/jacoco/jacoco.xml` pour être importé par SonarQube.
 
 ---
 

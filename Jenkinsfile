@@ -28,7 +28,7 @@ pipeline {
         stage('Génération du livrable') {
             steps {
                 dir('backend') {
-                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn clean verify'
                 }
             }
         }
@@ -37,7 +37,7 @@ pipeline {
             steps {
                 withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
                     dir('backend') {
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=spring-backend -Dsonar.host.url=http://localhost:9000 -Dsonar.login="$SONAR_TOKEN"'
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=spring-backend -Dsonar.host.url=http://localhost:9000 -Dsonar.token="$SONAR_TOKEN" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
                     }
                 }
             }
